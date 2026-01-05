@@ -1,0 +1,40 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: frontend-pipeline
+spec:
+  params:
+    - name: REPO_URL
+    - name: IMAGE
+  workspaces:
+    - name: shared
+
+  tasks:
+    - name: clone
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.REPO_URL)
+      workspaces:
+        - name: output
+          workspace: shared
+
+    - name: build
+      runAfter: [clone]
+      taskRef:
+        name: kaniko-build
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE)
+      workspaces:
+        - name: source
+          workspace: shared
+
+    - name: deploy
+      runAfter: [build]
+      taskRef:
+        name: kubectl-deploy
+      workspaces:
+        - name: source
+          workspace: shared

@@ -1,0 +1,16 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: frontend-run-
+spec:
+  serviceAccountName: tekton-sa
+  pipelineRef:
+    name: frontend-pipeline
+  params:
+    - name: REPO_URL
+      value: https://github.com/mnadeemakhter/simple-frontend.git
+    - name: IMAGE
+      value: docker.io/muhammadnadeemakhter/simple-frontend:latest
+  workspaces:
+    - name: shared
+      emptyDir: {}
